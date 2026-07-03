@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Product — MarketHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="../../index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center"><svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+          <span class="font-bold text-gray-900 text-lg">Market<span class="text-emerald-600">Hub</span></span>
+        </a>
+        <div class="flex items-center gap-3">
+          <a href="browse.html" class="text-sm text-gray-500 hover:text-gray-800 transition-colors font-medium">Browse</a>
+          <a href="wishlist.html" class="relative text-gray-500 hover:text-gray-700 p-2"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></a>
+          <a href="cart.html" class="relative text-gray-500 hover:text-gray-700 p-2"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg><span class="cart-count" style="display:none">0</span></a>
+          <div id="user-menu"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Breadcrumb -->
+  <div class="bg-white border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+      <nav class="text-xs text-gray-400 flex items-center gap-1">
+        <a href="../../index.html" class="hover:text-gray-600">Home</a>
+        <span>›</span>
+        <a href="browse.html" class="hover:text-gray-600">Products</a>
+        <span>›</span>
+        <span id="breadcrumb-cat" class="hover:text-gray-600 cursor-pointer"></span>
+        <span>›</span>
+        <span class="text-gray-700 font-medium" id="breadcrumb-title"></span>
+      </nav>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Product Detail -->
+    <div id="product-detail" class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+      <!-- Skeleton -->
+      <div class="skeleton rounded-2xl" style="aspect-ratio:1;"></div>
+      <div class="space-y-4">
+        <div class="skeleton h-8 w-3/4 rounded"></div>
+        <div class="skeleton h-4 rounded"></div>
+        <div class="skeleton h-4 w-1/2 rounded"></div>
+        <div class="skeleton h-12 rounded-xl"></div>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <div>
+      <h2 class="font-bold text-gray-900 text-xl mb-4">Related Products</h2>
+      <div id="related-products" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </div>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const user = Auth.currentUser();
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get('id');
+
+    // User menu
+    const menuEl = document.getElementById('user-menu');
+    if (user) {
+      menuEl.innerHTML = `<div class="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2 border border-gray-200 cursor-pointer" onclick="window.location.href='dashboard.html'">${Utils.avatarInitials(user.name, 28, '#059669')}</div>`;
+    } else {
+      menuEl.innerHTML = `<a href="../auth/login.html" class="btn btn-primary btn-sm">Sign In</a>`;
+    }
+
+    let qty = 1;
+    let product = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!productId) { window.location.href = 'browse.html'; return; }
+      product = DB.findById(DB.COLLECTIONS.PRODUCTS, productId);
+      if (!product) { showToast('Product not found.', 'error'); setTimeout(() => location.href = 'browse.html', 1500); return; }
+
+      renderProduct();
+      renderRelated();
+    });
+
+    let activeImageIdx = 0;
+
+    function renderProduct() {
+      const finalPrice  = Utils.getDiscountedPrice(product.price, product.discount);
+      const saving      = product.price - finalPrice;
+      const wishlist    = user ? DB.getWishlist(user.id) : [];
+      const isWished    = wishlist.includes(product.id);
+      const vendorName  = Utils.getVendorName(product.vendorId);
+      const vendorProfile = DB.getData(DB.COLLECTIONS.VENDORS).find(v => v.userId === product.vendorId);
+
+      document.title = product.title + ' — MarketHub';
+      document.getElementById('page-title').textContent = product.title + ' — MarketHub';
+      document.getElementById('breadcrumb-cat').textContent = product.category;
+      document.getElementById('breadcrumb-cat').onclick = () => { window.location.href = `browse.html`; };
+      document.getElementById('breadcrumb-title').textContent = Utils.truncate(product.title, 30);
+
+      const images = product.images?.length ? product.images : [`https://placehold.co/600x600/f3f4f6/9ca3af?text=${encodeURIComponent(product.category)}`];
+
+      document.getElementById('product-detail').innerHTML = `
+        <!-- Image Gallery -->
+        <div>
+          <div class="relative rounded-2xl overflow-hidden bg-gray-100 mb-3" style="aspect-ratio:1;">
+            <img id="main-img" src="${images[0]}" alt="${product.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x600/f3f4f6/9ca3af?text=Product'" />
+            ${product.discount ? `<div class="absolute top-4 left-4 badge badge-green text-sm font-bold">${product.discount}% OFF</div>` : ''}
+            ${user ? `
+              <button id="wish-btn" onclick="toggleWish()" class="absolute top-4 right-4 w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center transition-transform hover:scale-110">
+                <svg width="18" height="18" fill="${isWished ? '#ef4444' : 'none'}" stroke="${isWished ? '#ef4444' : '#6b7280'}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+            ` : ''}
+          </div>
+          ${images.length > 1 ? `
+            <div class="flex gap-2">
+              ${images.map((img, i) => `
+                <img onclick="setImage(${i})" src="${img}" class="w-16 h-16 rounded-xl object-cover cursor-pointer border-2 ${i === 0 ? 'border-emerald-500' : 'border-gray-200'} hover:border-emerald-400 transition-all" id="thumb-${i}" />
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Product Info -->
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="badge badge-gray">${product.category}</span>
+            <span class="badge ${product.stock > 0 ? 'badge-green' : 'badge-red'}">${product.stock > 0 ? 'In Stock' : 'Out of Stock'}</span>
+          </div>
+
+          <h1 class="text-2xl font-bold text-gray-900 leading-snug mb-2">${product.title}</h1>
+
+          <!-- Rating -->
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex items-center gap-1">
+              ${Utils.starsHTML(product.rating)}
+              <span class="font-bold text-gray-800 text-sm ml-1">${product.rating}</span>
+            </div>
+            <span class="text-gray-400 text-sm">${product.reviews || 0} reviews</span>
+          </div>
+
+          <!-- Price -->
+          <div class="flex items-end gap-4 mb-4 bg-gray-50 rounded-2xl p-4">
+            <div>
+              <p class="text-xs text-gray-400 mb-1">Price</p>
+              <p class="text-3xl font-black text-gray-900">${Utils.formatCurrency(finalPrice)}</p>
+            </div>
+            ${product.discount ? `
+              <div>
+                <p class="text-xs text-gray-400 mb-1">MRP</p>
+                <p class="price-original text-lg">${Utils.formatCurrency(product.price)}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 mb-1">You Save</p>
+                <p class="text-emerald-600 font-bold text-lg">${Utils.formatCurrency(saving)}</p>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Description -->
+          <p class="text-gray-600 text-sm leading-relaxed mb-5">${product.description}</p>
+
+          <!-- Tags -->
+          ${product.tags?.length ? `
+            <div class="flex flex-wrap gap-2 mb-5">
+              ${product.tags.map(t => `<span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full font-medium">${t}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Quantity -->
+          <div class="flex items-center gap-4 mb-5">
+            <label class="form-label mb-0">Quantity</label>
+            <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+              <button onclick="changeQty(-1)" class="px-4 py-2 text-gray-600 hover:bg-gray-100 transition-colors font-bold text-lg">−</button>
+              <span id="qty-display" class="px-4 py-2 font-bold text-gray-900 min-w-12 text-center">1</span>
+              <button onclick="changeQty(1)" class="px-4 py-2 text-gray-600 hover:bg-gray-100 transition-colors font-bold text-lg">+</button>
+            </div>
+            <span class="text-xs text-gray-400">${product.stock} available</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-3 mb-5">
+            <button onclick="addToCart()" class="btn btn-primary flex-1 btn-lg ${product.stock <= 0 ? 'opacity-50' : ''}" ${product.stock <= 0 ? 'disabled' : ''}>
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              ${product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
+            </button>
+            <a href="checkout.html?buy=${product.id}&qty=1" class="btn btn-outline flex-1 btn-lg ${product.stock <= 0 ? 'hidden' : ''}">
+              Buy Now
+            </a>
+          </div>
+
+          <!-- Vendor Info -->
+          <div class="border border-gray-200 rounded-2xl p-4">
+            <p class="text-xs text-gray-400 font-semibold mb-2">SOLD BY</p>
+            <div class="flex items-center gap-3">
+              ${Utils.avatarInitials(vendorName, 40, '#047857')}
+              <div>
+                <p class="font-bold text-gray-900">${vendorName}</p>
+                <div class="flex items-center gap-1">
+                  <span class="text-yellow-400 text-xs">★</span>
+                  <span class="text-xs text-gray-600">${vendorProfile?.rating || 4.5} vendor rating</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setImage(idx) {
+      const images = product.images?.length ? product.images : [`https://placehold.co/600x600?text=Product`];
+      document.getElementById('main-img').src = images[idx];
+      document.querySelectorAll('[id^="thumb-"]').forEach((t, i) => {
+        t.className = `w-16 h-16 rounded-xl object-cover cursor-pointer border-2 ${i === idx ? 'border-emerald-500' : 'border-gray-200'} hover:border-emerald-400 transition-all`;
+      });
+    }
+
+    function changeQty(delta) {
+      const newQty = qty + delta;
+      if (newQty < 1 || newQty > product.stock) return;
+      qty = newQty;
+      document.getElementById('qty-display').textContent = qty;
+    }
+
+    function addToCart() {
+      if (!user) { showToast('Please sign in first.', 'info'); setTimeout(() => location.href = '../auth/login.html', 1200); return; }
+      const cart = DB.getCart(user.id);
+      const existing = cart.find(i => i.productId === product.id);
+      if (existing) {
+        const newQty = existing.qty + qty;
+        if (newQty > product.stock) { showToast('Not enough stock!', 'warning'); return; }
+        existing.qty = newQty;
+      } else {
+        cart.push({ productId: product.id, qty, title: product.title, price: product.price, discount: product.discount, image: product.images?.[0] || '', stock: product.stock });
+      }
+      DB.saveCart(user.id, cart);
+      updateCartBadge();
+      showToast(`${qty} item${qty > 1 ? 's' : ''} added to cart! 🛒`, 'success');
+    }
+
+    function toggleWish() {
+      if (!user) return;
+      const added = DB.toggleWishlist(user.id, product.id);
+      const btn = document.getElementById('wish-btn');
+      const svg = btn.querySelector('svg');
+      svg.setAttribute('fill', added ? '#ef4444' : 'none');
+      svg.setAttribute('stroke', added ? '#ef4444' : '#6b7280');
+      showToast(added ? 'Added to wishlist ❤️' : 'Removed from wishlist', added ? 'success' : 'info');
+    }
+
+    function renderRelated() {
+      const allProducts = DB.getData(DB.COLLECTIONS.PRODUCTS).filter(p => p.status === 'active' && p.id !== product.id && p.category === product.category).slice(0, 4);
+      const container = document.getElementById('related-products');
+      if (!allProducts.length) { container.innerHTML = '<p class="col-span-full text-gray-400 text-sm">No related products.</p>'; return; }
+      container.innerHTML = allProducts.map(p => {
+        const fp = Utils.getDiscountedPrice(p.price, p.discount);
+        const img = p.images?.[0] || `https://placehold.co/300x300/f3f4f6/9ca3af?text=${encodeURIComponent(p.category)}`;
+        return `
+          <div class="card product-card cursor-pointer" onclick="window.location.href='product-detail.html?id=${p.id}'">
+            <div class="img-wrap"><img src="${img}" alt="${p.title}" loading="lazy" onerror="this.src='https://placehold.co/300x300/f3f4f6/9ca3af?text=P'" />${p.discount ? `<div class="badge-discount">${p.discount}% OFF</div>` : ''}</div>
+            <div class="p-3">
+              <p class="text-xs text-emerald-600 font-semibold">${p.category}</p>
+              <h3 class="font-semibold text-gray-900 text-sm mt-0.5">${Utils.truncate(p.title, 35)}</h3>
+              <p class="font-bold text-gray-900 mt-2">${Utils.formatCurrency(fp)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

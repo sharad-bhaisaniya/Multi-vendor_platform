@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — MarketHub</title>
+  <meta name="description" content="Join MarketHub as a customer or vendor to buy and sell products online." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-gray-50 flex items-center justify-center p-4 py-8">
+
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div><p class="text-sm text-gray-500 font-medium">Loading…</p></div></div>
+  <div id="toast-container"></div>
+
+  <div class="auth-card page-enter" style="max-width:480px;">
+
+    <!-- Logo -->
+    <div class="text-center mb-6">
+      <a href="../../index.html" class="inline-flex items-center gap-2 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center">
+          <svg width="22" height="22" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        </div>
+        <span class="text-2xl font-bold text-gray-900">Market<span class="text-emerald-600">Hub</span></span>
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 mb-1">Create your account</h1>
+      <p class="text-gray-500 text-sm">Join thousands of buyers and sellers</p>
+    </div>
+
+    <!-- Role Selector -->
+    <div class="mb-5">
+      <label class="form-label">I want to join as</label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="cursor-pointer" id="role-customer-label">
+          <input type="radio" name="role" value="customer" id="role-customer" class="hidden" checked />
+          <div class="role-card border-2 border-emerald-500 rounded-xl p-3 text-center transition-all" id="role-customer-card">
+            <div class="text-2xl mb-1">🛍️</div>
+            <div class="text-sm font-600 text-gray-800 font-semibold">Customer</div>
+            <div class="text-xs text-gray-500 mt-0.5">Browse & buy products</div>
+          </div>
+        </label>
+        <label class="cursor-pointer" id="role-vendor-label">
+          <input type="radio" name="role" value="vendor" id="role-vendor" class="hidden" />
+          <div class="role-card border-2 border-gray-200 rounded-xl p-3 text-center transition-all" id="role-vendor-card">
+            <div class="text-2xl mb-1">🏪</div>
+            <div class="text-sm font-600 text-gray-800 font-semibold">Vendor</div>
+            <div class="text-xs text-gray-500 mt-0.5">Sell your products</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Registration Form -->
+    <form id="register-form" novalidate>
+
+      <!-- Name -->
+      <div class="mb-4">
+        <label class="form-label" for="name">Full Name</label>
+        <input id="name" type="text" class="form-input" placeholder="Your full name" autocomplete="name" />
+        <div id="name-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- Shop Name (vendors only) -->
+      <div id="shop-name-wrap" class="mb-4 hidden">
+        <label class="form-label" for="shopName">Shop / Store Name</label>
+        <input id="shopName" type="text" class="form-input" placeholder="e.g. TechZone, FreshMart" />
+        <div id="shopName-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- Email -->
+      <div class="mb-4">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" type="email" class="form-input" placeholder="you@example.com" autocomplete="email" />
+        <div id="email-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <div class="relative">
+          <input id="password" type="password" class="form-input pr-12" placeholder="Min. 6 characters" />
+          <button type="button" onclick="togglePwd('password', 'eye1')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+            <svg id="eye1" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </button>
+        </div>
+        <div id="password-error" class="form-error hidden"></div>
+        <!-- Password strength indicator -->
+        <div class="flex gap-1 mt-2" id="pwd-strength-bars">
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar1"></div>
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar2"></div>
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar3"></div>
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar4"></div>
+        </div>
+        <p class="text-xs text-gray-400 mt-1" id="pwd-strength-label">Enter a password</p>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="mb-6">
+        <label class="form-label" for="confirm-password">Confirm Password</label>
+        <input id="confirm-password" type="password" class="form-input" placeholder="Repeat your password" />
+        <div id="confirm-password-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- Terms -->
+      <div class="flex items-start gap-2 mb-6">
+        <input id="terms" type="checkbox" class="mt-0.5 accent-emerald-600" />
+        <label for="terms" class="text-xs text-gray-500 cursor-pointer">
+          I agree to the <span class="text-emerald-600 font-semibold">Terms of Service</span> and <span class="text-emerald-600 font-semibold">Privacy Policy</span>
+        </label>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn btn-primary w-full btn-lg">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+        Create Account
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-gray-500 mt-5">
+      Already have an account? 
+      <a href="login.html" class="text-emerald-600 font-semibold hover:text-emerald-700">Sign in</a>
+    </p>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    // Redirect if logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      const user = Auth.currentUser();
+      if (user) Auth.redirectToDashboard(user.role);
+    });
+
+    // ── Role selection styling ────────────────────────────────
+    document.querySelectorAll('input[name="role"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        // Reset all cards
+        document.querySelectorAll('.role-card').forEach(card => {
+          card.classList.remove('border-emerald-500');
+          card.classList.add('border-gray-200');
+        });
+        // Highlight selected
+        const selectedCard = document.getElementById(`role-${radio.value}-card`);
+        selectedCard.classList.add('border-emerald-500');
+        selectedCard.classList.remove('border-gray-200');
+        // Show/hide shop name field
+        document.getElementById('shop-name-wrap').classList.toggle('hidden', radio.value !== 'vendor');
+      });
+    });
+
+    // ── Password strength meter ───────────────────────────────
+    document.getElementById('password').addEventListener('input', function() {
+      const val = this.value;
+      let strength = 0;
+      if (val.length >= 6) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+      const colors = ['', 'bg-red-400', 'bg-yellow-400', 'bg-blue-400', 'bg-emerald-500'];
+      const labels = ['Enter a password', 'Weak', 'Fair', 'Good', 'Strong'];
+      for (let i = 1; i <= 4; i++) {
+        const bar = document.getElementById(`bar${i}`);
+        bar.className = `h-1 flex-1 rounded-full ${i <= strength ? colors[strength] : 'bg-gray-200'}`;
+      }
+      document.getElementById('pwd-strength-label').textContent = labels[strength];
+    });
+
+    // ── Password visibility toggle ────────────────────────────
+    function togglePwd(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // ── Form submission ───────────────────────────────────────
+    document.getElementById('register-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm-password').value;
+      const role    = document.querySelector('input[name="role"]:checked').value;
+      const shopName = document.getElementById('shopName').value.trim();
+      const terms   = document.getElementById('terms').checked;
+
+      // Reset errors
+      ['name', 'email', 'password', 'confirm-password', 'shopName'].forEach(f => {
+        const el = document.getElementById(f);
+        if (el) el.classList.remove('error');
+        const errEl = document.getElementById(`${f}-error`);
+        if (errEl) errEl.classList.add('hidden');
+      });
+
+      let valid = true;
+
+      if (!name) { setErr('name', 'Name is required.'); valid = false; }
+      if (!email || !Auth.isValidEmail(email)) { setErr('email', 'Valid email is required.'); valid = false; }
+      if (password.length < 6) { setErr('password', 'Password must be at least 6 characters.'); valid = false; }
+      if (password !== confirm) { setErr('confirm-password', 'Passwords do not match.'); valid = false; }
+      if (role === 'vendor' && !shopName) { setErr('shopName', 'Shop name is required for vendors.'); valid = false; }
+      if (!terms) { showToast('Please accept the Terms of Service.', 'warning'); valid = false; }
+
+      if (!valid) return;
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-width:2px;border-top-color:white;margin:0"></div> Creating…';
+
+      setTimeout(() => {
+        const result = Auth.register({ name, email, password, role, shopName });
+        if (result.success) {
+          showToast('Account created! Welcome to MarketHub 🎉', 'success');
+          setTimeout(() => Auth.redirectToDashboard(result.user.role), 900);
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = 'Create Account';
+          showToast(result.message, 'error');
+        }
+      }, 700);
+    });
+
+    function setErr(fieldId, message) {
+      const el = document.getElementById(fieldId);
+      if (el) el.classList.add('error');
+      const errEl = document.getElementById(`${fieldId}-error`);
+      if (errEl) { errEl.textContent = message; errEl.classList.remove('hidden'); }
+    }
+  </script>
+</body>
+</html>

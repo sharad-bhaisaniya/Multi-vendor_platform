@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Products — MarketHub</title>
+  <meta name="description" content="Browse thousands of products from top vendors on MarketHub." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="../../index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center"><svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+          <span class="font-bold text-gray-900 text-lg">Market<span class="text-emerald-600">Hub</span></span>
+        </a>
+
+        <!-- Search bar -->
+        <div class="flex-1 max-w-xl mx-6 search-wrap">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);color:#9ca3af;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="main-search" type="text" class="form-input" placeholder="Search products, categories, brands…" />
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="wishlist.html" class="relative text-gray-500 hover:text-gray-700 p-2">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </a>
+          <a href="cart.html" class="relative text-gray-500 hover:text-gray-700 p-2">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span class="cart-count" style="display:none">0</span>
+          </a>
+          <div id="user-menu"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex gap-6">
+
+      <!-- Sidebar Filters -->
+      <aside class="w-64 flex-shrink-0 hidden lg:block">
+        <!-- Categories -->
+        <div class="card p-5 mb-4">
+          <h3 class="font-bold text-gray-900 mb-3">Categories</h3>
+          <div id="cat-filter-list" class="space-y-1"></div>
+        </div>
+
+        <!-- Price Range -->
+        <div class="card p-5 mb-4">
+          <h3 class="font-bold text-gray-900 mb-3">Price Range</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="form-label">Min Price (₹)</label>
+              <input id="min-price" type="number" class="form-input" placeholder="0" oninput="applyFilters()" />
+            </div>
+            <div>
+              <label class="form-label">Max Price (₹)</label>
+              <input id="max-price" type="number" class="form-input" placeholder="Any" oninput="applyFilters()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Min Rating -->
+        <div class="card p-5 mb-4">
+          <h3 class="font-bold text-gray-900 mb-3">Min Rating</h3>
+          <div class="space-y-2">
+            ${[4.5, 4, 3.5, 3].map(r => `
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="rating" value="${r}" onchange="applyFilters()" class="accent-emerald-600" />
+                <span class="text-yellow-400">${'★'.repeat(Math.floor(r))}</span>
+                <span class="text-sm text-gray-600">${r}+</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Vendors -->
+        <div class="card p-5">
+          <h3 class="font-bold text-gray-900 mb-3">Vendors</h3>
+          <div id="vendor-filter-list" class="space-y-1"></div>
+        </div>
+      </aside>
+
+      <!-- Products Area -->
+      <div class="flex-1">
+
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h1 class="font-bold text-gray-900 text-lg" id="results-heading">All Products</h1>
+            <p class="text-xs text-gray-400" id="results-count"></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <select id="sort-select" class="form-input text-sm" style="width:auto" onchange="applyFilters()">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+          <!-- Skeleton -->
+        </div>
+
+        <div id="pagination" class="flex justify-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div id="quick-view-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box" style="max-width:680px;">
+      <div id="quick-view-content" class="p-6"></div>
+    </div>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    // This page works for logged in customers AND guests (for browsing)
+    const user = Auth.currentUser();
+
+    // ── User menu ─────────────────────────────────────────────
+    const menuEl = document.getElementById('user-menu');
+    if (user) {
+      menuEl.innerHTML = `
+        <div class="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors" onclick="window.location.href='dashboard.html'">
+          ${Utils.avatarInitials(user.name, 28, '#059669')}
+          <span class="text-xs font-semibold text-gray-700 hidden sm:block">${user.name.split(' ')[0]}</span>
+        </div>
+      `;
+    } else {
+      menuEl.innerHTML = `<a href="../auth/login.html" class="btn btn-primary btn-sm">Sign In</a>`;
+    }
+
+    // ── State ──────────────────────────────────────────────────
+    let currentPage = 1;
+    let selectedCategory = 'all';
+    let selectedVendor = 'all';
+
+    // ── Populate Category Filters ──────────────────────────────
+    const cats = DB.getData(DB.COLLECTIONS.CATEGORIES);
+    const catList = document.getElementById('cat-filter-list');
+    catList.innerHTML = `
+      <button onclick="setCategory('all')" id="cat-all" class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-emerald-600 bg-emerald-50 transition-all">
+        📦 All Products
+      </button>
+      ${cats.map(c => `
+        <button onclick="setCategory('${c.name}')" id="cat-${c.name.replace(/\s/g, '-')}" class="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-all">
+          ${c.icon} ${c.name}
+        </button>
+      `).join('')}
+    `;
+
+    // ── Populate Vendor Filters ────────────────────────────────
+    const vendors = DB.getData(DB.COLLECTIONS.VENDORS);
+    const vList = document.getElementById('vendor-filter-list');
+    vList.innerHTML = `
+      <button onclick="setVendor('all')" id="v-all" class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-emerald-600 bg-emerald-50 transition-all">
+        All Vendors
+      </button>
+      ${vendors.map(v => `
+        <button onclick="setVendor('${v.userId}')" id="v-${v.userId}" class="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-all">
+          ${Utils.truncate(v.shopName, 20)}
+        </button>
+      `).join('')}
+    `;
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      currentPage = 1;
+      document.querySelectorAll('[id^="cat-"]').forEach(btn => {
+        btn.className = btn.id === `cat-${cat === 'all' ? 'all' : cat.replace(/\s/g, '-')}`
+          ? 'w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-emerald-600 bg-emerald-50 transition-all'
+          : 'w-full text-left px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-all';
+      });
+      applyFilters();
+    }
+
+    function setVendor(vId) {
+      selectedVendor = vId;
+      currentPage = 1;
+      document.querySelectorAll('[id^="v-"]').forEach(btn => {
+        const isActive = btn.id === `v-${vId}`;
+        btn.className = isActive
+          ? 'w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-emerald-600 bg-emerald-50 transition-all'
+          : 'w-full text-left px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-all';
+      });
+      applyFilters();
+    }
+
+    // ── Debounced search ──────────────────────────────────────
+    document.getElementById('main-search').addEventListener('input', Utils.debounce(() => {
+      currentPage = 1;
+      applyFilters();
+    }, 350));
+
+    // ── Apply Filters + Sort + Search ─────────────────────────
+    function applyFilters() {
+      const searchQ   = document.getElementById('main-search').value;
+      const minPrice  = parseFloat(document.getElementById('min-price').value) || 0;
+      const maxPrice  = parseFloat(document.getElementById('max-price').value) || Infinity;
+      const sortBy    = document.getElementById('sort-select').value;
+      const minRating = parseFloat(document.querySelector('input[name="rating"]:checked')?.value) || 0;
+
+      let products = DB.getData(DB.COLLECTIONS.PRODUCTS).filter(p => p.status === 'active');
+
+      // Search
+      if (searchQ.trim()) {
+        products = Utils.searchProducts(products, searchQ);
+        Utils.saveRecentSearch(searchQ.trim());
+      }
+
+      // Category
+      if (selectedCategory !== 'all') products = products.filter(p => p.category === selectedCategory);
+
+      // Vendor
+      if (selectedVendor !== 'all') products = products.filter(p => p.vendorId === selectedVendor);
+
+      // Price
+      products = products.filter(p => {
+        const fp = Utils.getDiscountedPrice(p.price, p.discount);
+        return fp >= minPrice && fp <= maxPrice;
+      });
+
+      // Rating
+      if (minRating > 0) products = products.filter(p => p.rating >= minRating);
+
+      // Sort
+      products = Utils.sortProducts(products, sortBy);
+
+      const paginated = Utils.paginate(products, currentPage, 12);
+
+      // Update heading
+      document.getElementById('results-heading').textContent = selectedCategory !== 'all' ? selectedCategory : searchQ ? `Results for "${searchQ}"` : 'All Products';
+      document.getElementById('results-count').textContent = `${paginated.total} product${paginated.total !== 1 ? 's' : ''} found`;
+
+      renderProducts(paginated);
+    }
+
+    // ── Render Products ────────────────────────────────────────
+    function renderProducts(paginated) {
+      const grid = document.getElementById('products-grid');
+
+      if (!paginated.items.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16">
+            <div class="text-5xl mb-4">🔍</div>
+            <p class="text-gray-600 font-semibold text-lg">No products found</p>
+            <p class="text-gray-400 text-sm mt-1">Try a different search or filter.</p>
+            <button onclick="clearFilters()" class="btn btn-outline mt-4">Clear Filters</button>
+          </div>
+        `;
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+
+      const wishlist = user ? DB.getWishlist(user.id) : [];
+
+      grid.innerHTML = paginated.items.map(p => {
+        const finalPrice = Utils.getDiscountedPrice(p.price, p.discount);
+        const imgSrc = p.images?.[0] || `https://placehold.co/300x300/f3f4f6/9ca3af?text=${encodeURIComponent(p.category)}`;
+        const isWished = wishlist.includes(p.id);
+        const vendorName = Utils.getVendorName(p.vendorId);
+
+        return `
+          <div class="card product-card cursor-pointer" onclick="goToProduct('${p.id}')">
+            <div class="img-wrap">
+              <img src="${imgSrc}" alt="${p.title}" loading="lazy" onerror="this.src='https://placehold.co/300x300/f3f4f6/9ca3af?text=Product'" />
+              ${p.discount ? `<div class="badge-discount">${p.discount}% OFF</div>` : ''}
+              ${user ? `
+                <button class="wishlist-btn ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWish('${p.id}', this)" title="${isWished ? 'Remove from Wishlist' : 'Add to Wishlist'}">
+                  <svg width="14" height="14" fill="${isWished ? '#ef4444' : 'none'}" stroke="${isWished ? '#ef4444' : 'currentColor'}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </button>
+              ` : ''}
+            </div>
+            <div class="p-3">
+              <p class="text-xs text-emerald-600 font-semibold">${p.category}</p>
+              <h3 class="font-semibold text-gray-900 text-sm mt-0.5 leading-snug">${Utils.truncate(p.title, 40)}</h3>
+              <p class="text-xs text-gray-400 mt-0.5">${vendorName}</p>
+              <div class="flex items-center gap-1 mt-1">
+                <span class="text-yellow-400 text-xs">★</span>
+                <span class="text-xs text-gray-600 font-semibold">${p.rating}</span>
+                <span class="text-xs text-gray-400">(${p.reviews || 0})</span>
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="font-bold text-gray-900">${Utils.formatCurrency(finalPrice)}</span>
+                ${p.discount ? `<span class="price-original">${Utils.formatCurrency(p.price)}</span>` : ''}
+              </div>
+              <button onclick="event.stopPropagation(); addToCart('${p.id}')"
+                class="btn btn-primary w-full btn-sm mt-3 ${p.stock <= 0 ? 'opacity-50' : ''}"
+                ${p.stock <= 0 ? 'disabled' : ''}>
+                ${p.stock <= 0 ? 'Out of Stock' : '🛒 Add to Cart'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPagination('pagination', paginated.currentPage, paginated.totalPages, p => { currentPage = p; applyFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    }
+
+    function goToProduct(id) {
+      window.location.href = `product-detail.html?id=${id}`;
+    }
+
+    function toggleWish(productId, btn) {
+      if (!user) { showToast('Please sign in to add to wishlist.', 'info'); return; }
+      const added = DB.toggleWishlist(user.id, productId);
+      btn.classList.toggle('active', added);
+      const svg = btn.querySelector('svg');
+      svg.setAttribute('fill', added ? '#ef4444' : 'none');
+      svg.setAttribute('stroke', added ? '#ef4444' : 'currentColor');
+      showToast(added ? 'Added to wishlist ❤️' : 'Removed from wishlist', added ? 'success' : 'info');
+    }
+
+    function addToCart(productId) {
+      if (!user) { showToast('Please sign in to add to cart.', 'info'); setTimeout(() => location.href = '../auth/login.html', 1200); return; }
+      const product = DB.findById(DB.COLLECTIONS.PRODUCTS, productId);
+      if (!product) return;
+      const cart = DB.getCart(user.id);
+      const existing = cart.find(i => i.productId === productId);
+      if (existing) {
+        if (existing.qty >= product.stock) { showToast('Maximum stock reached!', 'warning'); return; }
+        existing.qty++;
+      } else {
+        cart.push({ productId, qty: 1, title: product.title, price: product.price, discount: product.discount, image: product.images?.[0] || '', stock: product.stock });
+      }
+      DB.saveCart(user.id, cart);
+      updateCartBadge();
+      showToast('Added to cart! 🛒', 'success');
+    }
+
+    function clearFilters() {
+      document.getElementById('main-search').value = '';
+      document.getElementById('min-price').value = '';
+      document.getElementById('max-price').value = '';
+      document.querySelectorAll('input[name="rating"]').forEach(r => r.checked = false);
+      selectedCategory = 'all';
+      selectedVendor = 'all';
+      setCategory('all');
+    }
+
+    // Initial render
+    applyFilters();
+  </script>
+</body>
+</html>

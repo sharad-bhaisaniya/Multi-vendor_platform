@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wishlist — MarketHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="../../index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center"><svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <span class="font-bold text-gray-900">Market<span class="text-emerald-600">Hub</span></span>
+      </a>
+      <div class="flex items-center gap-3">
+        <a href="browse.html" class="text-sm text-gray-500 hover:text-gray-800 font-medium">Browse</a>
+        <a href="cart.html" class="relative text-gray-500 p-2"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg><span class="cart-count" style="display:none">0</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">My Wishlist</h1>
+        <p class="text-sm text-gray-400 mt-0.5" id="wishlist-count"></p>
+      </div>
+      <a href="browse.html" class="btn btn-outline btn-sm">Continue Shopping</a>
+    </div>
+
+    <div id="wishlist-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const user = Auth.requireAuth(['customer']);
+    if (!user) throw new Error();
+
+    function renderWishlist() {
+      const productIds = DB.getWishlist(user.id);
+      const grid = document.getElementById('wishlist-grid');
+      document.getElementById('wishlist-count').textContent = `${productIds.length} item${productIds.length !== 1 ? 's' : ''} saved`;
+
+      if (!productIds.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-20">
+            <div class="text-7xl mb-4">❤️</div>
+            <h2 class="text-xl font-bold text-gray-700 mb-2">Your wishlist is empty</h2>
+            <p class="text-gray-400 mb-5">Save items you love by clicking the heart icon on any product.</p>
+            <a href="browse.html" class="btn btn-primary btn-lg">Explore Products</a>
+          </div>
+        `;
+        return;
+      }
+
+      const products = productIds.map(id => DB.findById(DB.COLLECTIONS.PRODUCTS, id)).filter(Boolean);
+
+      grid.innerHTML = products.map(p => {
+        const fp = Utils.getDiscountedPrice(p.price, p.discount);
+        const img = p.images?.[0] || `https://placehold.co/300x300/f3f4f6/9ca3af?text=${encodeURIComponent(p.category)}`;
+        return `
+          <div class="card product-card">
+            <div class="img-wrap cursor-pointer" onclick="window.location.href='product-detail.html?id=${p.id}'">
+              <img src="${img}" alt="${p.title}" loading="lazy" onerror="this.src='https://placehold.co/300x300/f3f4f6/9ca3af?text=Product'" />
+              ${p.discount ? `<div class="badge-discount">${p.discount}% OFF</div>` : ''}
+              <button class="wishlist-btn active" onclick="event.stopPropagation(); removeWish('${p.id}', this)" title="Remove from Wishlist">
+                <svg width="14" height="14" fill="#ef4444" stroke="#ef4444" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+            </div>
+            <div class="p-3">
+              <p class="text-xs text-emerald-600 font-semibold">${p.category}</p>
+              <h3 class="font-semibold text-gray-900 text-sm mt-0.5">${Utils.truncate(p.title, 40)}</h3>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="font-bold text-gray-900">${Utils.formatCurrency(fp)}</span>
+                ${p.discount ? `<span class="price-original">${Utils.formatCurrency(p.price)}</span>` : ''}
+              </div>
+              <button onclick="addToCart('${p.id}')" class="btn btn-primary w-full btn-sm mt-3">🛒 Add to Cart</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeWish(productId) {
+      DB.toggleWishlist(user.id, productId);
+      showToast('Removed from wishlist.', 'info');
+      renderWishlist();
+    }
+
+    function addToCart(productId) {
+      const product = DB.findById(DB.COLLECTIONS.PRODUCTS, productId);
+      if (!product || product.stock <= 0) { showToast('Out of stock!', 'warning'); return; }
+      const cart = DB.getCart(user.id);
+      const existing = cart.find(i => i.productId === productId);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ productId, qty: 1, title: product.title, price: product.price, discount: product.discount, image: product.images?.[0] || '', stock: product.stock });
+      }
+      DB.saveCart(user.id, cart);
+      updateCartBadge();
+      showToast('Added to cart! 🛒', 'success');
+    }
+
+    renderWishlist();
+  </script>
+</body>
+</html>

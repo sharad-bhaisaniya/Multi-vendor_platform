@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — MarketHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="../../index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center"><svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <span class="font-bold text-gray-900">Market<span class="text-emerald-600">Hub</span></span>
+      </a>
+      <a href="dashboard.html" class="text-sm text-emerald-600 font-semibold hover:underline">← Dashboard</a>
+    </div>
+  </nav>
+
+  <div class="max-w-3xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">My Profile</h1>
+
+    <div class="card p-6 mb-4">
+      <!-- Avatar -->
+      <div class="flex items-center gap-5 mb-6 pb-6 border-b border-gray-100">
+        <div class="relative">
+          <div id="avatar-display" class="w-20 h-20"></div>
+          <button onclick="document.getElementById('avatar-input').click()" class="absolute bottom-0 right-0 w-7 h-7 bg-emerald-600 rounded-full flex items-center justify-center text-white hover:bg-emerald-700 transition-colors shadow-md">
+            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          </button>
+          <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="uploadAvatar(event)" />
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900" id="profile-name"></h2>
+          <p class="text-gray-400 text-sm" id="profile-email"></p>
+          <span class="badge badge-green mt-1" id="profile-role"></span>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="profile-form">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">Full Name *</label>
+            <input id="p-name" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Phone</label>
+            <input id="p-phone" class="form-input" placeholder="+91 99999 99999" />
+          </div>
+          <div class="col-span-2">
+            <label class="form-label">Address</label>
+            <input id="p-address" class="form-input" placeholder="Full address" />
+          </div>
+
+          <!-- Vendor-only: Shop Name & Description -->
+          <div class="col-span-2 hidden" id="vendor-fields">
+            <div class="border-t border-gray-100 pt-4 mt-2 mb-4">
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Shop Information</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Shop Name</label>
+                <input id="p-shop" class="form-input" />
+              </div>
+              <div class="col-span-2">
+                <label class="form-label">Shop Description</label>
+                <textarea id="p-desc" class="form-input" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-100 mt-6 pt-6">
+          <h3 class="font-bold text-gray-900 mb-4">Change Password</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">New Password</label>
+              <input id="p-password" type="password" class="form-input" placeholder="Min. 6 characters (leave blank to keep current)" />
+            </div>
+            <div>
+              <label class="form-label">Confirm Password</label>
+              <input id="p-confirm" type="password" class="form-input" placeholder="Repeat new password" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+          <a href="dashboard.html" class="btn btn-secondary flex-1">Cancel</a>
+          <button type="submit" class="btn btn-primary flex-1">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card p-5 border border-red-100">
+      <h3 class="font-bold text-red-600 mb-2">Danger Zone</h3>
+      <p class="text-sm text-gray-500 mb-4">These actions are irreversible. Please be careful.</p>
+      <button onclick="Auth.logout()" class="btn btn-danger btn-sm">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out from All Devices
+      </button>
+    </div>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const user = Auth.requireAuth(['customer', 'vendor', 'admin']);
+    if (!user) throw new Error();
+
+    // Display current user data
+    function loadProfile() {
+      const dbUser = DB.findById(DB.COLLECTIONS.USERS, user.id);
+      if (!dbUser) return;
+
+      document.getElementById('profile-name').textContent = dbUser.name;
+      document.getElementById('profile-email').textContent = dbUser.email;
+      document.getElementById('profile-role').textContent = Utils.capitalize(dbUser.role);
+
+      document.getElementById('p-name').value = dbUser.name;
+      document.getElementById('p-phone').value = dbUser.phone || '';
+      document.getElementById('p-address').value = dbUser.address || '';
+
+      // Avatar
+      const avatarEl = document.getElementById('avatar-display');
+      if (dbUser.avatar) {
+        avatarEl.innerHTML = `<img src="${dbUser.avatar}" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-100" />`;
+      } else {
+        avatarEl.innerHTML = Utils.avatarInitials(dbUser.name, 80, '#059669');
+      }
+
+      // Show vendor fields
+      if (dbUser.role === 'vendor') {
+        document.getElementById('vendor-fields').classList.remove('hidden');
+        const vp = DB.getData(DB.COLLECTIONS.VENDORS).find(v => v.userId === user.id);
+        if (vp) {
+          document.getElementById('p-shop').value = vp.shopName;
+          document.getElementById('p-desc').value = vp.description || '';
+        }
+      }
+    }
+
+    async function uploadAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { showToast('Image must be under 2MB.', 'error'); return; }
+      const base64 = await Utils.fileToBase64(file);
+      document.getElementById('avatar-display').innerHTML = `<img src="${base64}" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-100" />`;
+      DB.updateItem(DB.COLLECTIONS.USERS, user.id, { avatar: base64 });
+      Auth.refreshSession({ ...user, avatar: base64 });
+      showToast('Profile photo updated!', 'success');
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name     = document.getElementById('p-name').value.trim();
+      const phone    = document.getElementById('p-phone').value.trim();
+      const address  = document.getElementById('p-address').value.trim();
+      const password = document.getElementById('p-password').value;
+      const confirm  = document.getElementById('p-confirm').value;
+
+      if (!name) { showToast('Name is required.', 'error'); return; }
+      if (password && password.length < 6) { showToast('Password must be at least 6 characters.', 'error'); return; }
+      if (password && password !== confirm) { showToast('Passwords do not match.', 'error'); return; }
+
+      const updates = { name, phone, address };
+      if (password) updates.password = password;
+
+      const updated = DB.updateItem(DB.COLLECTIONS.USERS, user.id, updates);
+      Auth.refreshSession(updated);
+
+      // Update vendor profile if applicable
+      if (user.role === 'vendor') {
+        const shopName = document.getElementById('p-shop').value.trim();
+        const desc     = document.getElementById('p-desc').value.trim();
+        const vendors  = DB.getData(DB.COLLECTIONS.VENDORS);
+        const idx      = vendors.findIndex(v => v.userId === user.id);
+        if (idx !== -1) {
+          vendors[idx] = { ...vendors[idx], shopName, description: desc };
+          DB.saveData(DB.COLLECTIONS.VENDORS, vendors);
+        }
+      }
+
+      showToast('Profile updated successfully! ✅', 'success');
+      loadProfile();
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>

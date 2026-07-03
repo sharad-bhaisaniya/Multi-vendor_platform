@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Products — MarketHub Vendor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50 flex">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="p-5 border-b border-gray-700">
+      <a href="../../index.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center flex-shrink-0"><svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <div><div class="text-white font-bold text-sm" id="shop-name">My Shop</div><div class="text-emerald-400 text-xs font-medium">Vendor Panel</div></div>
+      </a>
+    </div>
+    <nav class="mt-4 pb-4">
+      <a href="dashboard.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>Dashboard</a>
+      <a href="products.html" class="sidebar-link active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>My Products</a>
+      <a href="add-product.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Add Product</a>
+      <a href="orders.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>My Orders</a>
+      <div class="mx-4 mt-4 border-t border-gray-700"></div>
+      <a href="../../index.html" class="sidebar-link mt-2"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>View Marketplace</a>
+      <button onclick="Auth.logout()" class="sidebar-link w-full text-left" style="background:none;border:none;cursor:pointer;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</button>
+    </nav>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-h-screen">
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+      <div class="flex items-center gap-3">
+        <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="text-gray-500 md:hidden"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div>
+          <h1 class="text-lg font-bold text-gray-900">My Products</h1>
+          <p class="text-xs text-gray-400">Manage your marketplace listings</p>
+        </div>
+      </div>
+      <a href="add-product.html" class="btn btn-primary btn-sm">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Add Product
+      </a>
+    </header>
+
+    <main class="flex-1 p-6 page-enter">
+      <!-- Filters -->
+      <div class="card p-4 mb-4">
+        <div class="flex flex-wrap gap-3">
+          <div class="search-wrap flex-1 min-w-48">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);color:#9ca3af;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="search-input" type="text" class="form-input" placeholder="Search your products…" oninput="renderProducts()" />
+          </div>
+          <select id="cat-filter" class="form-input" style="width:auto" onchange="renderProducts()">
+            <option value="all">All Categories</option>
+          </select>
+          <select id="status-filter" class="form-input" style="width:auto" onchange="renderProducts()">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
+      </div>
+
+      <div id="product-pagination" class="flex justify-center"></div>
+    </main>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const user = Auth.requireAuth(['vendor']);
+    if (!user) throw new Error();
+
+    const vp = DB.getData(DB.COLLECTIONS.VENDORS).find(v => v.userId === user.id);
+    if (vp) document.getElementById('shop-name').textContent = vp.shopName;
+
+    // Populate categories
+    const cats = DB.getData(DB.COLLECTIONS.CATEGORIES);
+    const catSel = document.getElementById('cat-filter');
+    cats.forEach(c => catSel.innerHTML += `<option value="${c.name}">${c.name}</option>`);
+
+    let currentPage = 1;
+
+    function renderProducts() {
+      const searchQ  = document.getElementById('search-input').value.toLowerCase();
+      const catF     = document.getElementById('cat-filter').value;
+      const statusF  = document.getElementById('status-filter').value;
+
+      // IMPORTANT: Vendor can ONLY see their own products (security by design)
+      let products = DB.findWhere(DB.COLLECTIONS.PRODUCTS, { vendorId: user.id });
+
+      if (searchQ) products = products.filter(p => p.title.toLowerCase().includes(searchQ));
+      if (catF !== 'all') products = products.filter(p => p.category === catF);
+      if (statusF !== 'all') products = products.filter(p => (p.status || 'active') === statusF);
+
+      const paginated = Utils.paginate(products, currentPage, 12);
+
+      if (!paginated.items.length) {
+        document.getElementById('products-grid').innerHTML = `
+          <div class="col-span-full text-center py-16">
+            <div class="text-5xl mb-4">📦</div>
+            <p class="text-gray-500 font-semibold mb-2">No products found</p>
+            <p class="text-gray-400 text-sm mb-4">Start by adding your first product to the marketplace.</p>
+            <a href="add-product.html" class="btn btn-primary">Add First Product</a>
+          </div>
+        `;
+        document.getElementById('product-pagination').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('products-grid').innerHTML = paginated.items.map(p => {
+        const finalPrice = Utils.getDiscountedPrice(p.price, p.discount);
+        const imgSrc = p.images?.[0] || `https://placehold.co/300x300/f3f4f6/9ca3af?text=${encodeURIComponent(p.category)}`;
+        return `
+          <div class="card product-card">
+            <div class="img-wrap">
+              <img src="${imgSrc}" alt="${p.title}" onerror="this.src='https://placehold.co/300x300/f3f4f6/9ca3af?text=Product'" />
+              ${p.discount ? `<div class="badge-discount">${p.discount}% OFF</div>` : ''}
+              <span class="absolute bottom-2 right-2 badge ${p.status === 'active' ? 'badge-green' : 'badge-gray'}" style="font-size:0.6rem;">${p.status || 'active'}</span>
+            </div>
+            <div class="p-4">
+              <p class="text-xs text-emerald-600 font-semibold">${p.category}</p>
+              <h3 class="font-semibold text-gray-900 text-sm mt-0.5 leading-snug">${Utils.truncate(p.title, 45)}</h3>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="font-bold text-gray-900">${Utils.formatCurrency(finalPrice)}</span>
+                ${p.discount ? `<span class="price-original">${Utils.formatCurrency(p.price)}</span>` : ''}
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span class="text-xs text-gray-400">Stock: <b class="${p.stock < 5 ? 'text-red-500' : 'text-gray-700'}">${p.stock}</b></span>
+                <div class="flex items-center gap-1">
+                  <span class="text-yellow-400 text-xs">★</span>
+                  <span class="text-xs text-gray-600">${p.rating}</span>
+                </div>
+              </div>
+              <div class="flex gap-2 mt-3">
+                <a href="add-product.html?edit=${p.id}" class="btn btn-outline btn-sm flex-1">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  Edit
+                </a>
+                <button onclick="deleteProduct('${p.id}', '${p.title.replace(/'/g, "\\\'")}')" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;flex:1;">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPagination('product-pagination', paginated.currentPage, paginated.totalPages, p => { currentPage = p; renderProducts(); });
+    }
+
+    function deleteProduct(id, title) {
+      showModal({
+        title: 'Delete Product',
+        body: `Are you sure you want to delete "<strong>${title}</strong>"? This action cannot be undone.`,
+        confirmText: 'Delete',
+        danger: true,
+        onConfirm: () => {
+          DB.deleteItem(DB.COLLECTIONS.PRODUCTS, id);
+          showToast('Product deleted successfully.', 'success');
+          renderProducts();
+        }
+      });
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Product — MarketHub Vendor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50 flex">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="p-5 border-b border-gray-700">
+      <a href="../../index.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center flex-shrink-0"><svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <div><div class="text-white font-bold text-sm" id="shop-name">My Shop</div><div class="text-emerald-400 text-xs font-medium">Vendor Panel</div></div>
+      </a>
+    </div>
+    <nav class="mt-4 pb-4">
+      <a href="dashboard.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>Dashboard</a>
+      <a href="products.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>My Products</a>
+      <a href="add-product.html" class="sidebar-link active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Add Product</a>
+      <a href="orders.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>My Orders</a>
+      <div class="mx-4 mt-4 border-t border-gray-700"></div>
+      <a href="../../index.html" class="sidebar-link mt-2"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>View Marketplace</a>
+      <button onclick="Auth.logout()" class="sidebar-link w-full text-left" style="background:none;border:none;cursor:pointer;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</button>
+    </nav>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-h-screen">
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-3 sticky top-0 z-50">
+      <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="text-gray-500 md:hidden"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div>
+        <h1 class="text-lg font-bold text-gray-900" id="page-title">Add New Product</h1>
+        <p class="text-xs text-gray-400">Fill in all required fields to list your product</p>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 page-enter">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Form -->
+        <div class="lg:col-span-2">
+          <form id="product-form">
+
+            <!-- Basic Info -->
+            <div class="card p-6 mb-4">
+              <h2 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 bg-emerald-100 rounded-full text-emerald-600 text-xs font-bold flex items-center justify-center">1</span>
+                Basic Information
+              </h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="form-label">Product Title *</label>
+                  <input id="title" class="form-input" placeholder="e.g. Sony WH-1000XM5 Headphones" maxlength="100" />
+                  <div id="title-error" class="form-error hidden"></div>
+                </div>
+                <div>
+                  <label class="form-label">Description *</label>
+                  <textarea id="description" class="form-input" rows="4" placeholder="Describe your product clearly — features, benefits, specifications…" style="resize:vertical;"></textarea>
+                  <div id="desc-error" class="form-error hidden"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="form-label">Category *</label>
+                    <select id="category" class="form-input">
+                      <option value="">Select category</option>
+                    </select>
+                    <div id="cat-error" class="form-error hidden"></div>
+                  </div>
+                  <div>
+                    <label class="form-label">Tags (comma-separated)</label>
+                    <input id="tags" class="form-input" placeholder="e.g. electronics, wireless" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pricing -->
+            <div class="card p-6 mb-4">
+              <h2 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 bg-emerald-100 rounded-full text-emerald-600 text-xs font-bold flex items-center justify-center">2</span>
+                Pricing & Inventory
+              </h2>
+              <div class="grid grid-cols-3 gap-4">
+                <div>
+                  <label class="form-label">Original Price (₹) *</label>
+                  <input id="price" type="number" class="form-input" placeholder="0" min="0" oninput="updatePreview()" />
+                  <div id="price-error" class="form-error hidden"></div>
+                </div>
+                <div>
+                  <label class="form-label">Discount (%)</label>
+                  <input id="discount" type="number" class="form-input" placeholder="0" min="0" max="90" oninput="updatePreview()" />
+                </div>
+                <div>
+                  <label class="form-label">Stock Quantity *</label>
+                  <input id="stock" type="number" class="form-input" placeholder="0" min="0" />
+                  <div id="stock-error" class="form-error hidden"></div>
+                </div>
+              </div>
+
+              <!-- Live price preview -->
+              <div id="price-preview" class="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 hidden">
+                <div class="flex items-center gap-4">
+                  <div>
+                    <p class="text-xs text-gray-500">Final Price</p>
+                    <p class="text-2xl font-bold text-emerald-700" id="preview-final">₹0</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">Original</p>
+                    <p class="price-original text-base" id="preview-original">₹0</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">You Save</p>
+                    <p class="text-emerald-600 font-bold" id="preview-saving">₹0</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Images -->
+            <div class="card p-6 mb-4">
+              <h2 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 bg-emerald-100 rounded-full text-emerald-600 text-xs font-bold flex items-center justify-center">3</span>
+                Product Images
+              </h2>
+
+              <!-- Upload Area -->
+              <div class="upload-area" id="upload-area" onclick="document.getElementById('image-input').click()">
+                <input type="file" id="image-input" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
+                <div class="text-emerald-600 mb-2">
+                  <svg width="40" height="40" class="mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <p class="text-sm font-semibold text-gray-600">Click to upload images</p>
+                <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 2MB each • Max 4 images</p>
+              </div>
+
+              <!-- Image previews -->
+              <div id="image-previews" class="grid grid-cols-4 gap-3 mt-4"></div>
+              <div id="img-error" class="form-error hidden mt-2"></div>
+            </div>
+
+            <!-- Submit -->
+            <div class="flex gap-3">
+              <a href="products.html" class="btn btn-secondary flex-1">Cancel</a>
+              <button type="submit" id="submit-btn" class="btn btn-primary flex-1">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span id="submit-text">Save Product</span>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Live Preview Card -->
+        <div class="lg:col-span-1">
+          <div class="sticky top-24">
+            <p class="text-xs text-gray-400 uppercase font-semibold mb-2 tracking-wider">Live Preview</p>
+            <div class="card product-card overflow-hidden">
+              <div class="img-wrap bg-gray-100" style="aspect-ratio:1;">
+                <img id="preview-img" src="" alt="Preview" class="w-full h-full object-cover" style="display:none;" />
+                <div id="preview-img-placeholder" class="w-full h-full flex items-center justify-center text-gray-300">
+                  <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <div class="badge-discount hidden" id="preview-discount-badge">10% OFF</div>
+              </div>
+              <div class="p-4">
+                <span class="text-xs text-emerald-600 font-semibold" id="preview-category">Category</span>
+                <h3 class="font-bold text-gray-900 mt-1 text-sm" id="preview-title">Product Title</h3>
+                <div class="flex items-center gap-2 mt-2">
+                  <span class="price-current text-base" id="preview-price">₹0</span>
+                </div>
+                <div class="mt-3">
+                  <button class="btn btn-primary w-full btn-sm">Add to Cart</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const user = Auth.requireAuth(['vendor']);
+    if (!user) throw new Error();
+
+    // Check if editing an existing product
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('edit');
+    let uploadedImages = [];
+    let editProduct = null;
+
+    // Load shop name
+    const vendorProfiles = DB.getData(DB.COLLECTIONS.VENDORS);
+    const vp = vendorProfiles.find(v => v.userId === user.id);
+    if (vp) document.getElementById('shop-name').textContent = vp.shopName;
+
+    // Populate categories
+    const cats = DB.getData(DB.COLLECTIONS.CATEGORIES);
+    const catSel = document.getElementById('category');
+    cats.forEach(c => catSel.innerHTML += `<option value="${c.name}">${c.icon} ${c.name}</option>`);
+
+    // If editing, load existing data
+    if (editId) {
+      editProduct = DB.findById(DB.COLLECTIONS.PRODUCTS, editId);
+      if (!editProduct || editProduct.vendorId !== user.id) {
+        showToast('You can only edit your own products.', 'error');
+        setTimeout(() => location.href = 'products.html', 1500);
+      } else {
+        document.getElementById('page-title').textContent = 'Edit Product';
+        document.getElementById('submit-text').textContent = 'Update Product';
+        document.getElementById('title').value = editProduct.title;
+        document.getElementById('description').value = editProduct.description;
+        document.getElementById('category').value = editProduct.category;
+        document.getElementById('tags').value = (editProduct.tags || []).join(', ');
+        document.getElementById('price').value = editProduct.price;
+        document.getElementById('discount').value = editProduct.discount || 0;
+        document.getElementById('stock').value = editProduct.stock;
+        uploadedImages = [...(editProduct.images || [])];
+        renderImagePreviews();
+        updatePreview();
+      }
+    }
+
+    // ── Live Price Preview ────────────────────────────────────
+    function updatePreview() {
+      const price    = parseFloat(document.getElementById('price').value) || 0;
+      const discount = parseFloat(document.getElementById('discount').value) || 0;
+      const title    = document.getElementById('title').value;
+      const category = document.getElementById('category').value;
+
+      const finalPrice = Utils.getDiscountedPrice(price, discount);
+      const saving = price - finalPrice;
+
+      document.getElementById('preview-title').textContent = title || 'Product Title';
+      document.getElementById('preview-category').textContent = category || 'Category';
+      document.getElementById('preview-price').textContent = Utils.formatCurrency(finalPrice);
+
+      if (price > 0) {
+        document.getElementById('price-preview').classList.remove('hidden');
+        document.getElementById('preview-final').textContent = Utils.formatCurrency(finalPrice);
+        document.getElementById('preview-original').textContent = Utils.formatCurrency(price);
+        document.getElementById('preview-saving').textContent = '₹' + saving.toLocaleString('en-IN');
+      }
+
+      if (discount > 0) {
+        document.getElementById('preview-discount-badge').textContent = discount + '% OFF';
+        document.getElementById('preview-discount-badge').classList.remove('hidden');
+      } else {
+        document.getElementById('preview-discount-badge').classList.add('hidden');
+      }
+    }
+
+    // Update preview on input
+    ['title', 'price', 'discount', 'category'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePreview);
+    });
+
+    // ── Image Upload (Base64) ─────────────────────────────────
+    async function handleImageUpload(event) {
+      const files = Array.from(event.target.files);
+      if (uploadedImages.length + files.length > 4) {
+        showToast('Maximum 4 images allowed.', 'warning');
+        return;
+      }
+
+      for (const file of files) {
+        if (file.size > 2 * 1024 * 1024) { showToast(`${file.name} is too large (max 2MB).`, 'error'); continue; }
+        const base64 = await Utils.fileToBase64(file);
+        uploadedImages.push(base64);
+      }
+
+      renderImagePreviews();
+    }
+
+    function renderImagePreviews() {
+      const container = document.getElementById('image-previews');
+      if (!uploadedImages.length) { container.innerHTML = ''; return; }
+
+      // Show first image in the card preview
+      document.getElementById('preview-img').src = uploadedImages[0];
+      document.getElementById('preview-img').style.display = 'block';
+      document.getElementById('preview-img-placeholder').style.display = 'none';
+
+      container.innerHTML = uploadedImages.map((img, idx) => `
+        <div class="relative group">
+          <img src="${img}" class="w-full aspect-square object-cover rounded-xl border-2 ${idx === 0 ? 'border-emerald-400' : 'border-gray-200'}" />
+          ${idx === 0 ? '<div class="absolute top-1 left-1 text-xs bg-emerald-500 text-white px-1.5 py-0.5 rounded font-semibold">Main</div>' : ''}
+          <button onclick="removeImage(${idx})" class="absolute top-1 right-1 w-6 h-6 bg-red-500 rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" style="font-size:12px">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeImage(index) {
+      uploadedImages.splice(index, 1);
+      renderImagePreviews();
+      if (!uploadedImages.length) {
+        document.getElementById('preview-img').style.display = 'none';
+        document.getElementById('preview-img-placeholder').style.display = 'flex';
+      }
+    }
+
+    // Drag and drop
+    const uploadArea = document.getElementById('upload-area');
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragging'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragging'));
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragging');
+      const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+      document.getElementById('image-input').files = e.dataTransfer.files;
+      handleImageUpload({ target: { files } });
+    });
+
+    // ── Form Submit ───────────────────────────────────────────
+    document.getElementById('product-form').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const title       = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const category    = document.getElementById('category').value;
+      const price       = parseFloat(document.getElementById('price').value);
+      const discount    = parseFloat(document.getElementById('discount').value) || 0;
+      const stock       = parseInt(document.getElementById('stock').value) || 0;
+      const tags        = document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+      // Reset errors
+      ['title', 'description', 'category', 'price', 'stock'].forEach(f => {
+        const el = document.getElementById(`${f === 'description' ? 'desc' : f}-error`);
+        if (el) el.classList.add('hidden');
+        const input = document.getElementById(f);
+        if (input) input.classList.remove('error');
+      });
+
+      let valid = true;
+      if (!title) { setErr('title', 'Product title is required.'); valid = false; }
+      if (!description) { setErr('desc', 'Description is required.'); valid = false; }
+      if (!category) { setErr('cat', 'Please select a category.'); valid = false; }
+      if (!price || price <= 0) { setErr('price', 'Valid price is required.'); valid = false; }
+      if (stock < 0) { setErr('stock', 'Stock cannot be negative.'); valid = false; }
+
+      if (!valid) return;
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+
+      // Use placeholder if no images uploaded
+      const images = uploadedImages.length > 0 ? uploadedImages : [];
+
+      const productData = { title, description, category, price, discount, stock, tags, images, status: 'active', rating: editProduct?.rating || (4 + Math.random()).toFixed(1) * 1, reviews: editProduct?.reviews || 0, vendorId: user.id };
+
+      if (editId && editProduct) {
+        DB.updateItem(DB.COLLECTIONS.PRODUCTS, editId, productData);
+        showToast('Product updated successfully!', 'success');
+      } else {
+        DB.addItem(DB.COLLECTIONS.PRODUCTS, productData);
+        DB.addNotification(user.id, `✅ New product "${title}" listed successfully.`, 'product');
+        showToast('Product added to marketplace!', 'success');
+      }
+
+      setTimeout(() => window.location.href = 'products.html', 1000);
+    });
+
+    function setErr(fieldId, msg) {
+      const el = document.getElementById(`${fieldId}-error`);
+      if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+    }
+  </script>
+</body>
+</html>

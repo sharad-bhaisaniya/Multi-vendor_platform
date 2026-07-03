@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard — MarketHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/custom.css" />
+</head>
+<body class="bg-gray-50 flex">
+  <div id="page-loader"><div class="text-center"><div class="spinner mx-auto mb-3"></div></div></div>
+  <div id="toast-container"></div>
+
+  <!-- Vendor Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="p-5 border-b border-gray-700">
+      <a href="../../index.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center flex-shrink-0"><svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+        <div>
+          <div class="text-white font-bold text-sm" id="shop-name-sidebar">My Shop</div>
+          <div class="text-emerald-400 text-xs font-medium">Vendor Panel</div>
+        </div>
+      </a>
+    </div>
+    <nav class="mt-4 pb-4">
+      <div class="px-4 mb-2"><p class="text-gray-600 text-xs font-semibold uppercase tracking-wider">Main</p></div>
+      <a href="dashboard.html" class="sidebar-link active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>Dashboard</a>
+      <a href="products.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>My Products</a>
+      <a href="add-product.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Add Product</a>
+      <a href="orders.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>My Orders</a>
+      <div class="px-4 mt-5 mb-2"><p class="text-gray-600 text-xs font-semibold uppercase tracking-wider">Account</p></div>
+      <a href="../../index.html" class="sidebar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>View Marketplace</a>
+      <button onclick="Auth.logout()" class="sidebar-link w-full text-left" style="background:none;border:none;cursor:pointer;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</button>
+    </nav>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-h-screen">
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+      <div class="flex items-center gap-3">
+        <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="text-gray-500 md:hidden"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div>
+          <h1 class="text-lg font-bold text-gray-900">Vendor Dashboard</h1>
+          <p class="text-xs text-gray-400">Welcome, <span id="vendor-name" class="text-emerald-600 font-semibold"></span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="add-product.html" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Product
+        </a>
+        <div class="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2 border border-gray-200">
+          <div id="vendor-avatar"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 page-enter">
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="card p-5 stat-card emerald">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-gray-500 uppercase">My Products</p>
+              <p class="text-2xl font-bold text-gray-900 mt-1" id="stat-products">0</p>
+              <p class="text-xs text-gray-400 mt-1">Active listings</p>
+            </div>
+            <div class="stat-icon"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+          </div>
+        </div>
+        <div class="card p-5 stat-card blue">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-gray-500 uppercase">Total Orders</p>
+              <p class="text-2xl font-bold text-gray-900 mt-1" id="stat-orders">0</p>
+              <p class="text-xs text-gray-400 mt-1">All time</p>
+            </div>
+            <div class="stat-icon"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+          </div>
+        </div>
+        <div class="card p-5 stat-card purple">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-gray-500 uppercase">Pending</p>
+              <p class="text-2xl font-bold text-gray-900 mt-1" id="stat-pending">0</p>
+              <p class="text-xs text-gray-400 mt-1">Needs action</p>
+            </div>
+            <div class="stat-icon"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          </div>
+        </div>
+        <div class="card p-5 stat-card orange">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-gray-500 uppercase">Revenue</p>
+              <p class="text-xl font-bold text-gray-900 mt-1" id="stat-revenue">₹0</p>
+              <p class="text-xs text-gray-400 mt-1">Total earned</p>
+            </div>
+            <div class="stat-icon"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 13v-1m0-9v1"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Quick actions -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <div class="card p-5 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-bold text-gray-900">Sales Overview</h2>
+              <p class="text-xs text-gray-400">Last 6 months</p>
+            </div>
+          </div>
+          <canvas id="vendor-sales-chart" height="160"></canvas>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card p-5">
+          <h2 class="font-bold text-gray-900 mb-4">Quick Actions</h2>
+          <div class="space-y-2">
+            <a href="add-product.html" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition-all cursor-pointer">
+              <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center flex-shrink-0"><svg width="18" height="18" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></div>
+              <div><div class="text-sm font-semibold text-gray-800">Add New Product</div><div class="text-xs text-gray-400">List a new item</div></div>
+            </a>
+            <a href="orders.html" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0"><svg width="18" height="18" fill="none" stroke="#3b82f6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+              <div><div class="text-sm font-semibold text-gray-800">View Orders</div><div class="text-xs text-gray-400">Process orders</div></div>
+            </a>
+            <a href="products.html" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition-all cursor-pointer">
+              <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0"><svg width="18" height="18" fill="none" stroke="#7c3aed" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+              <div><div class="text-sm font-semibold text-gray-800">Manage Products</div><div class="text-xs text-gray-400">Edit listings</div></div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="card">
+        <div class="flex items-center justify-between p-5 border-b border-gray-100">
+          <h2 class="font-bold text-gray-900">Recent Orders</h2>
+          <a href="orders.html" class="text-xs text-emerald-600 font-semibold hover:underline">View all →</a>
+        </div>
+        <div id="recent-orders" class="divide-y divide-gray-50">
+          <div class="p-5 text-center text-gray-400 text-sm">Loading…</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="../../js/db.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/seed.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const user = Auth.requireAuth(['vendor']);
+    if (!user) throw new Error();
+
+    document.getElementById('vendor-name').textContent = user.name;
+    document.getElementById('vendor-avatar').innerHTML = Utils.avatarInitials(user.name, 34, '#047857');
+
+    // Get vendor profile
+    const vendorProfiles = DB.getData(DB.COLLECTIONS.VENDORS);
+    const vendorProfile = vendorProfiles.find(v => v.userId === user.id);
+    if (vendorProfile) document.getElementById('shop-name-sidebar').textContent = vendorProfile.shopName;
+
+    function loadStats() {
+      const products = DB.findWhere(DB.COLLECTIONS.PRODUCTS, { vendorId: user.id });
+      const allOrders = DB.getData(DB.COLLECTIONS.ORDERS);
+      // Find orders that contain at least one product from this vendor
+      const myOrders = allOrders.filter(o => o.items?.some(i => i.vendorId === user.id));
+      const pending = myOrders.filter(o => o.status === 'pending' || o.status === 'confirmed').length;
+      const revenue = myOrders.filter(o => o.status !== 'cancelled').reduce((sum, o) => sum + (o.total || 0), 0);
+
+      document.getElementById('stat-products').textContent = products.length;
+      document.getElementById('stat-orders').textContent = myOrders.length;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-revenue').textContent = Utils.formatCurrency(revenue);
+    }
+
+    function loadChart() {
+      const ctx = document.getElementById('vendor-sales-chart').getContext('2d');
+      // Simulated monthly sales data
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+          datasets: [{
+            label: 'Revenue (₹)',
+            data: [12000, 19000, 14000, 27000, 22000, 35000],
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5,150,105,0.08)',
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#059669',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { callback: v => '₹' + (v/1000) + 'k', font: { family: 'Inter', size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function loadRecentOrders() {
+      const allOrders = DB.getData(DB.COLLECTIONS.ORDERS);
+      const myOrders = allOrders.filter(o => o.items?.some(i => i.vendorId === user.id)).reverse().slice(0, 5);
+      const container = document.getElementById('recent-orders');
+
+      if (!myOrders.length) {
+        container.innerHTML = '<div class="p-8 text-center"><p class="text-gray-400 text-sm">No orders yet. Add products to start selling!</p><a href="add-product.html" class="btn btn-primary btn-sm mt-3">Add First Product</a></div>';
+        return;
+      }
+
+      container.innerHTML = myOrders.map(o => `
+        <div class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-sm">📦</div>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">${o.customerName || 'Customer'}</p>
+              <p class="text-xs text-gray-400">${o.items?.length || 0} item(s) • ${Utils.timeAgo(o.createdAt)}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-bold text-gray-900">${Utils.formatCurrency(o.total)}</p>
+            ${Utils.statusBadge(o.status)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    loadStats();
+    loadChart();
+    loadRecentOrders();
+  </script>
+</body>
+</html>
